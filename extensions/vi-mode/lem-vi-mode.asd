@@ -28,7 +28,7 @@
                (:file "ex-core" :depends-on ("visual"))
                (:file "ex-parser" :depends-on ("ex-core"))
                (:file "ex-command" :depends-on ("ex-core" "options" "utils"))
-               (:file "ex" :depends-on ("core" "ex-parser" "visual" "registers"))
+               (:file "ex" :depends-on ("core" "ex-core" "ex-parser" "options" "visual" "registers" "utils"))
                (:file "binds" :depends-on ("states" "commands" "ex" "visual"))
                (:file "special-binds" :depends-on ("core"))
                (:file "window" :depends-on ("options"))

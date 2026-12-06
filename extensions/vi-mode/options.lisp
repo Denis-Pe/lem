@@ -30,7 +30,8 @@
            :option-documentation
            :reset-option-value
            :toggle-option-value
-           :execute-set-command))
+           :execute-set-command
+           :all-options))
 (in-package :lem-vi-mode/options)
 
 (defstruct option
@@ -91,6 +92,14 @@
     (:global (get-global-options))
     (:buffer (get-buffer-options))
     (:window (get-window-options))))
+
+(defun all-options ()
+  "Return every defined option (global, buffer and window scoped), sorted by name."
+  (sort (loop :for table :in (list *global-options*
+                                   *default-buffer-options*
+                                   *default-window-options*)
+              :append (alexandria:hash-table-values table))
+        #'string< :key #'option-name))
 
 (defun get-option (name &optional (error-if-not-exists t))
   (check-type name string)

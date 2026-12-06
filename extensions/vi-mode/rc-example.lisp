@@ -12,7 +12,7 @@
           (lambda ()
             (message "disable")))
 
-(lem-vi-mode:define-ex-command "load" (range argument)
+(lem-vi-mode:define-ex-command ("^load$" :name "load") (range argument)
   (declare (ignore range))
   (let ((filename (string-trim " " argument)))
     (lem-lisp-mode:lisp-load-file (if (string= filename "")

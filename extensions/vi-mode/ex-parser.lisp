@@ -3,6 +3,7 @@
   (:import-from :lem-vi-mode/ex-core
                 :syntax-error)
   (:export :parse-ex
+           :ex-command-start
            :parse-subst-argument))
 (in-package :lem-vi-mode/ex-parser)
 
@@ -162,3 +163,10 @@
 
 (defun parse-ex (string)
   (with-syntax (parse 'ex string)))
+
+(defun ex-command-start (string)
+  "Return the index in STRING where the command word begins, after any range and whitespace."
+  (multiple-value-bind (result position)
+      (parse '(and (? ex-range) whitespace) string :junk-allowed t)
+    (declare (ignore result))
+    (or position (length string))))

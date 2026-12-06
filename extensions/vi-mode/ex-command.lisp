@@ -43,7 +43,7 @@
   (ex-write range filename touch)
   (lem-vi-mode/commands:vi-quit force))
 
-(define-ex-command "^e(?:dit)?$" (range filename)
+(define-ex-command ("^e(?:dit)?$" :name "edit") (range filename)
   (declare (ignore range))
   (ex-edit filename nil))
 
@@ -51,10 +51,10 @@
   (declare (ignore range))
   (ex-edit filename t))
 
-(define-ex-command "^(w|write)$" (range filename)
+(define-ex-command ("^(w|write)$" :name "write") (range filename)
   (ex-write range filename t))
 
-(define-ex-command "^wa(?:ll)?$" (range argument)
+(define-ex-command ("^wa(?:ll)?$" :name "wall") (range argument)
   (declare (ignore range argument))
   (ex-write-all nil))
 
@@ -62,41 +62,41 @@
   (declare (ignore range argument))
   (ex-write-all t))
 
-(define-ex-command "^new$" (range filename)
+(define-ex-command ("^new$" :name "new") (range filename)
   (declare (ignore range))
   (lem-vi-mode/commands:vi-window-split-vertically-new 1 filename))
 
-(define-ex-command "^vne(?:w)?$" (range filename)
+(define-ex-command ("^vne(?:w)?$" :name "vnew") (range filename)
   (declare (ignore range))
   (lem-vi-mode/commands:vi-window-split-horizontally-new 1 filename))
 
-(define-ex-command "^ene(?:w)?$" (range filename)
+(define-ex-command ("^ene(?:w)?$" :name "enew") (range filename)
   (declare (ignore range))
     (lem-vi-mode/commands:vi-switch-to-buffer filename))
 
-(define-ex-command "^update$" (range filename)
+(define-ex-command ("^update$" :name "update") (range filename)
   (when (lem:buffer-modified-p (lem:current-buffer))
     (ex-write range filename t)))
 
-(define-ex-command "^bn$" (range argument)
+(define-ex-command ("^bn$" :name "bn") (range argument)
   (declare (ignore range argument))
   (lem:next-buffer))
 
-(define-ex-command "^bp$" (range argument)
+(define-ex-command ("^bp$" :name "bp") (range argument)
   (declare (ignore range argument))
   (lem:previous-buffer))
 
-(define-ex-command "^wq$" (range filename)
+(define-ex-command ("^wq$" :name "wq") (range filename)
   (ex-write-quit range filename nil t))
 
 (define-ex-command "^wq!$" (range filename)
   (ex-write-quit range filename t t))
 
-(define-ex-command "^q$" (range argument)
+(define-ex-command ("^q$" :name "q") (range argument)
   (declare (ignore range argument))
   (lem-vi-mode/commands:vi-quit t))
 
-(define-ex-command "^qa$" (range argument)
+(define-ex-command ("^qa$" :name "qa") (range argument)
   (declare (ignore range argument))
   (lem:exit-lem t))
 
@@ -108,7 +108,7 @@
   (declare (ignore range argument))
   (lem:exit-lem nil))
 
-(define-ex-command "^(?:wqa|xa)(?:ll)?$" (range argument)
+(define-ex-command ("^(?:wqa|xa)(?:ll)?$" :name ("wqall" "xall")) (range argument)
   (declare (ignore range argument))
   (ex-write-all nil)
   (lem:exit-lem t))
@@ -118,17 +118,17 @@
   (ex-write-all t)
   (lem:exit-lem nil))
 
-(define-ex-command "^clo(?:se)?$" (range filename)
+(define-ex-command ("^clo(?:se)?$" :name "close") (range filename)
   (declare (ignore range filename))
   (lem-vi-mode/commands:vi-close 1))
 
-(define-ex-command "^(x|xit)$" (range filename)
+(define-ex-command ("^(x|xit)$" :name "xit") (range filename)
   (ex-write-quit range filename nil nil))
 
 (define-ex-command "^(x|xit)!$" (range filename)
   (ex-write-quit range filename t nil))
 
-(define-ex-command "^on(?:ly)?$" (range filename)
+(define-ex-command ("^on(?:ly)?$" :name "only") (range filename)
   (declare (ignore range filename))
   (lem:delete-other-windows))
 
@@ -139,14 +139,14 @@
     (setf (window-jumplist new-window)
           (copy-jumplist (current-jumplist)))))
 
-(define-ex-command "^(sp|split)$" (range filename)
+(define-ex-command ("^(sp|split)$" :name "split") (range filename)
   (declare (ignore range))
   (lem:split-active-window-vertically)
   (copy-current-jumplist-to-next-window)
   (unless (string= filename "")
     (lem:find-file (merge-pathnames (expand-filename-modifiers filename) (uiop:getcwd)))))
 
-(define-ex-command "^(vs|vsplit)$" (range filename)
+(define-ex-command ("^(vs|vsplit)$" :name "vsplit") (range filename)
   (declare (ignore range))
   (lem:split-active-window-horizontally)
   (copy-current-jumplist-to-next-window)
@@ -154,7 +154,7 @@
   (unless (string= filename "")
     (lem:find-file (merge-pathnames (expand-filename-modifiers filename) (uiop:getcwd)))))
 
-(define-ex-command "^(s|substitute)$" (range argument)
+(define-ex-command ("^(s|substitute)$" :name "substitute") (range argument)
   (with-jumplist
     (let (start end)
       (case (length range)
@@ -213,22 +213,22 @@
            (subseq lem-vi-mode/ex-core:*command* 1)
            command)))
 
-(define-ex-command "^(buffers|ls|files)$" (range argument)
+(define-ex-command ("^(buffers|ls|files)$" :name ("buffers" "ls" "files")) (range argument)
   (declare (ignore range argument))
   (lem/list-buffers:list-buffers))
 
-(define-ex-command "^(b|buffer)$" (range buffer-name)
+(define-ex-command ("^(b|buffer)$" :name "buffer") (range buffer-name)
   (declare (ignore range))
   (with-jumplist
     (lem:select-buffer buffer-name)))
 
-(define-ex-command "^bd(?:elete)?$" (range buffer-name)
+(define-ex-command ("^bd(?:elete)?$" :name "bdelete") (range buffer-name)
   (declare (ignore range))
   (lem:kill-buffer (if (string= buffer-name "")
                        (lem:current-buffer)
                        buffer-name)))
 
-(define-ex-command "^set?$" (range option-string)
+(define-ex-command ("^set?$" :name "set") (range option-string)
   (declare (ignore range))
   (flet ((encode-value (value)
            (typecase value
@@ -247,7 +247,7 @@
             (lem:show-message (format nil "~A: ~S" option-name (encode-value option-value))
                               :timeout 10))))))
 
-(define-ex-command "^r(?:e|ead)?$" (range filename)
+(define-ex-command ("^r(?:e|ead)?$" :name "read") (range filename)
   ;; TODO: range currently does not distinguish between :0 and :1.
   ;; This makes it impossible to insert at the beginning of the file
   (cond
@@ -267,19 +267,19 @@
          (lem:insert-character (lem:current-point) #\newline))
        (lem:insert-file-contents (lem:current-point) filename)))))
 
-(define-ex-command "^cd$" (range new-directory)
+(define-ex-command ("^cd$" :name "cd") (range new-directory)
   (declare (ignore range))
   (let ((new-directory (change-directory* (expand-filename-modifiers new-directory))))
     (lem:message "~A" new-directory)))
 
-(define-ex-command "^noh(?:lsearch)?$" (range argument)
+(define-ex-command ("^noh(?:lsearch)?$" :name "nohlsearch") (range argument)
   (declare (ignore range argument))
   (lem/isearch:isearch-end))
 
-(define-ex-command "^pwd?$" (range argument)
+(define-ex-command ("^pwd?$" :name "pwd") (range argument)
   (declare (ignore range argument))
   (lem:current-directory))
 
-(define-ex-command "^jumps?$" (range argument)
+(define-ex-command ("^jumps?$" :name "jumps") (range argument)
   (declare (ignore range argument))
   (lem-vi-mode/commands:vi-jumps))
